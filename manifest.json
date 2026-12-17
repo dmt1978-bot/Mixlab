@@ -1,6 +1,6 @@
 {
-  "name": "MixLab Studio",
-  "short_name": "MixLab",
+  "name": "Pirahna Sound Studio",
+  "short_name": "Pirahna",
   "description": "Multitrack recording mix and reference assistant for live-band producers.",
   "start_url": "./",
   "scope": "./",
@@ -8,5 +8,12 @@
   "orientation": "any",
   "background_color": "#0d0e13",
   "theme_color": "#101014",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
