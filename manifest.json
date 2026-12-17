@@ -1,0 +1,19 @@
+{
+  "name": "MixLab DJ Studio",
+  "short_name": "MixLab",
+  "description": "A two-deck DJ mixing studio for Android phones and computers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0d12",
+  "theme_color": "#101014",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
