@@ -48,5 +48,48 @@
     const dominant=[...histogram.entries()].sort((a,b)=>b[1]-a[1])[0];
     return {voicedFrames:voiced,averageConfidence:confSum/voiced,dominantNote:dominant[0],dominantPercent:dominant[1]/voiced*100,outOfScalePercent:outOfScale/voiced*100,averageNearestScaleCents:absCents/voiced,frames,histogram:Object.fromEntries(histogram)};
   }
-  global.PirahnaVocalPitch={detectPitch,analyze,nearestScaleNote,NOTE_NAMES,SCALES};
+
+  function correctPitch(channels,sampleRate,settings={}){
+    const strength=Math.max(0,Math.min(1,Number(settings.strength??0.75)));
+    if(!Array.isArray(channels)||!channels.length)throw new Error('Audio channels are required.');
+    const length=channels[0].length;
+    if(channels.some(c=>c.length!==length))throw new Error('All audio channels must have the same length.');
+    if(!strength)return channels.map(c=>Float32Array.from(c));
+    const frameSize=Math.min(4096,Math.max(2048,2**Math.floor(Math.log2(Math.max(2048,sampleRate*0.09)))));
+    const hop=Math.floor(frameSize/4),half=Math.floor(frameSize/2),tonic=NOTE_NAMES.indexOf(settings.key||'C'),scale=settings.scale||'major';
+    if(tonic<0)throw new Error('Choose a valid song key.');
+    const mono=new Float32Array(length);
+    for(let i=0;i<length;i++){let sum=0;for(const channel of channels)sum+=channel[i];mono[i]=sum/channels.length}
+    const ratios=[];
+    for(let center=0;center<length;center+=hop){
+      const start=Math.max(0,Math.min(length-frameSize,center-half));
+      const frame=mono.subarray(start,start+frameSize),pitch=detectPitch(frame,sampleRate);
+      let ratio=1;
+      if(pitch&&pitch.confidence>=0.6){
+        const midi=69+12*Math.log2(pitch.frequency/440),target=nearestScaleNote(midi,tonic,scale);
+        const correction=Math.max(-1.5,Math.min(1.5,target.distance))*strength;
+        ratio=Math.pow(2,-correction/12);
+      }
+      ratios.push({center,ratio});
+    }
+    const output=channels.map(()=>new Float32Array(length)),weights=new Float32Array(length);
+    const window=new Float32Array(frameSize);
+    for(let i=0;i<frameSize;i++)window[i]=0.5-0.5*Math.cos(2*Math.PI*i/(frameSize-1));
+    for(const {center,ratio} of ratios){
+      const outStart=center-half;
+      for(let j=0;j<frameSize;j++){
+        const oi=outStart+j;if(oi<0||oi>=length)continue;
+        const source=center+(j-half)*ratio,si=Math.floor(source),frac=source-si;
+        if(si<0||si+1>=length)continue;
+        const w=window[j];weights[oi]+=w;
+        for(let c=0;c<channels.length;c++){
+          const a=channels[c][si],b=channels[c][si+1];
+          output[c][oi]+=(a+(b-a)*frac)*w;
+        }
+      }
+    }
+    for(let i=0;i<length;i++)if(weights[i]>1e-7)for(let c=0;c<channels.length;c++)output[c][i]/=weights[i];
+    return output;
+  }
+\n  global.PirahnaVocalPitch={detectPitch,analyze,correctPitch,nearestScaleNote,NOTE_NAMES,SCALES};
 })(typeof window!=='undefined'?window:globalThis);
