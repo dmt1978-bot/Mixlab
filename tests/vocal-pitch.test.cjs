@@ -4,3 +4,6 @@ test('detects a clean 220 Hz voiced tone',()=>{const sr=44100,n=4096,a=new Float
 test('rejects silence',()=>{assert.equal(dsp.detectPitch(new Float32Array(4096),44100),null)});
 test('finds nearest note in selected scale',()=>{const target=dsp.nearestScaleNote(61,0,'major');assert.equal(target.midi,60);assert.equal(target.distance,-1)});
 test('analyzes a sustained A vocal sample',()=>{const sr=44100,n=sr*2,a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=.35*Math.sin(2*Math.PI*220*i/sr);const buffer={sampleRate:sr,numberOfChannels:1,getChannelData:()=>a};const result=dsp.analyze(buffer,{key:'A',scale:'minor'});assert.ok(result.voicedFrames>50);assert.equal(result.dominantNote,'A')});
+
+test('pitch correction moves an isolated sustained tone toward the selected key',()=>{const sr=44100,n=sr*2,a=new Float32Array(n);const hz=233.08;for(let i=0;i<n;i++)a[i]=.3*Math.sin(2*Math.PI*hz*i/sr);const corrected=dsp.correctPitch([a],sr,{key:'A',scale:'minor',strength:1})[0];const p=dsp.detectPitch(corrected.subarray(sr/2,sr/2+4096),sr);assert.ok(p);assert.ok(Math.abs(p.frequency-220)<5,'expected corrected A3, got '+p.frequency)});
+test('zero correction strength leaves samples unchanged',()=>{const a=Float32Array.from([0,.1,-.2,.3]);const out=dsp.correctPitch([a],44100,{strength:0})[0];assert.deepEqual(Array.from(out),Array.from(a))});
