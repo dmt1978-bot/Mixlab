@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'vocal-pitch.js'
+      - 'tests/**'
       - 'main.cjs'
       - 'package.json'
       - 'manifest.json'
@@ -27,6 +29,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Run audio DSP tests
+        run: npm test
       - name: Build Windows installer
         run: npm run dist
       - name: Upload installer
