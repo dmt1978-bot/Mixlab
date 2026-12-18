@@ -91,5 +91,6 @@
     for(let i=0;i<length;i++)if(weights[i]>1e-7)for(let c=0;c<channels.length;c++)output[c][i]/=weights[i];
     return output;
   }
-\n  global.PirahnaVocalPitch={detectPitch,analyze,correctPitch,nearestScaleNote,NOTE_NAMES,SCALES};
+
+  global.PirahnaVocalPitch={detectPitch,analyze,correctPitch,nearestScaleNote,NOTE_NAMES,SCALES};
 })(typeof window!=='undefined'?window:globalThis);
