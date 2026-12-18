@@ -1,0 +1,48 @@
+{
+  "name": "pirahna-sound-studio",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Pirahna Sound Studio Windows desktop application",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.pirahnasound.studio",
+    "productName": "Pirahna Sound Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "manifest.json",
+      "sw.js",
+      "icon.svg",
+      "main.cjs",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pirahna Sound Studio"
+    }
+  }
+}
