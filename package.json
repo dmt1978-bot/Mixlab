@@ -6,7 +6,8 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --publish never"
+    "dist": "electron-builder --win nsis --publish never",
+    "test": "node --test"
   },
   "devDependencies": {
     "electron": "^35.1.5",
@@ -24,7 +25,8 @@
       "sw.js",
       "icon.svg",
       "main.cjs",
-      "package.json"
+      "package.json",
+      "vocal-pitch.js"
     ],
     "asar": true,
     "win": {
