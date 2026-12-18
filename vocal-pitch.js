@@ -68,7 +68,7 @@
       if(pitch&&pitch.confidence>=0.6){
         const midi=69+12*Math.log2(pitch.frequency/440),target=nearestScaleNote(midi,tonic,scale);
         const correction=Math.max(-1.5,Math.min(1.5,target.distance))*strength;
-        ratio=Math.pow(2,-correction/12);
+        ratio=Math.pow(2,correction/12);
       }
       ratios.push({center,ratio});
     }
